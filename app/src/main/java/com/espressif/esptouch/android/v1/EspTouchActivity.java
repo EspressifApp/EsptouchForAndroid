@@ -143,26 +143,35 @@ public class EspTouchActivity extends EspTouchActivityAbs {
         byte[] password = pwdStr == null ? null : ByteUtil.getBytesByString(pwdStr.toString());
         byte[] bssid = TouchNetUtil.parseBssid2bytes(this.mBssid);
         CharSequence devCountStr = mBinding.deviceCountEdit.getText();
-        byte[] deviceCount = devCountStr == null ? new byte[0] : devCountStr.toString().getBytes();
+        int deviceCount;
+        try {
+            deviceCount = devCountStr == null || devCountStr.length() == 0 ? -1 : Integer.parseInt(devCountStr.toString());
+        } catch (NumberFormatException e) {
+            mBinding.deviceCountLayout.setError(getString(R.string.esptouch1_device_count_error, Integer.MAX_VALUE));
+            return;
+        }
+        mBinding.deviceCountLayout.setError(null);
         byte[] broadcast = {(byte) (mBinding.packageModeGroup.getCheckedRadioButtonId() == R.id.packageBroadcast
                 ? 1 : 0)};
 
         if (mTask != null) {
             mTask.cancelEsptouch();
         }
-        mTask = new EsptouchAsyncTask4(this);
-        mTask.execute(ssid, bssid, password, deviceCount, broadcast);
+        mTask = new EsptouchAsyncTask4(this, deviceCount);
+        mTask.execute(ssid, bssid, password, broadcast);
     }
 
     private static class EsptouchAsyncTask4 extends AsyncTask<byte[], IEsptouchResult, List<IEsptouchResult>> {
         private final WeakReference<EspTouchActivity> mActivity;
+        private final int mDeviceCount;
 
         private final Object mLock = new Object();
         private AlertDialog mResultDialog;
         private IEsptouchTask mEsptouchTask;
 
-        EsptouchAsyncTask4(EspTouchActivity activity) {
+        EsptouchAsyncTask4(EspTouchActivity activity, int deviceCount) {
             mActivity = new WeakReference<>(activity);
+            mDeviceCount = deviceCount;
         }
 
         void cancelEsptouch() {
@@ -207,20 +216,17 @@ public class EspTouchActivity extends EspTouchActivityAbs {
         @Override
         protected List<IEsptouchResult> doInBackground(byte[]... params) {
             EspTouchActivity activity = mActivity.get();
-            int taskResultCount;
             synchronized (mLock) {
                 byte[] apSsid = params[0];
                 byte[] apBssid = params[1];
                 byte[] apPassword = params[2];
-                byte[] deviceCountData = params[3];
-                byte[] broadcastData = params[4];
-                taskResultCount = deviceCountData.length == 0 ? -1 : Integer.parseInt(new String(deviceCountData));
+                byte[] broadcastData = params[3];
                 Context context = activity.getApplicationContext();
                 mEsptouchTask = new EsptouchTask(apSsid, apBssid, apPassword, context);
                 mEsptouchTask.setPackageBroadcast(broadcastData[0] == 1);
                 mEsptouchTask.setEsptouchListener(this::publishProgress);
             }
-            return mEsptouchTask.executeForResults(taskResultCount);
+            return mEsptouchTask.executeForResults(mDeviceCount);
         }
 
         @Override

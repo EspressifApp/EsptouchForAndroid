@@ -17,6 +17,7 @@
     <string name="esptouch1_bssid_title">BSSID: </string>
     <string name="esptouch1_password_title">Password: </string>
     <string name="esptouch1_device_count_title">Device count: </string>
+    <string name="esptouch1_device_count_error">Enter a device count between 0 and %d.</string>
     <string name="esptouch1_package_broadcast">Broadcast</string>
     <string name="esptouch1_package_multicast">Multicast</string>
     <string name="esptouch1_confirm">Confirm</string>

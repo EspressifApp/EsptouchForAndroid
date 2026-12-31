@@ -17,6 +17,7 @@
     <string name="esptouch1_bssid_title">BSSID: </string>
     <string name="esptouch1_password_title">密码: </string>
     <string name="esptouch1_device_count_title">设备数量: </string>
+    <string name="esptouch1_device_count_error">请输入 0 到 %d 之间的设备数量。</string>
     <string name="esptouch1_package_broadcast">广播</string>
     <string name="esptouch1_package_multicast">组播</string>
     <string name="esptouch1_confirm">确认</string>
